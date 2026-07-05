@@ -1,0 +1,13 @@
+{
+  "name": "web-search-agent-backend-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node tooling for marketplace collection used by the FastAPI backend.",
+  "scripts": {
+    "collect:amazon": "node scripts/amazon_live_collect.js",
+    "check:collectors": "node --check scripts/amazon_live_collect.js"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}

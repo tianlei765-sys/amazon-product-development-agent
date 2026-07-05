@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>网页搜索智能体 | Trace Matrix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">AI</div>
+          <div>
+            <div class="title-row">
+              <h1>网页搜索智能体</h1>
+              <span class="version-badge">Trace Matrix</span>
+            </div>
+            <p>实时搜索、抓取并生成结构化研究报告</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="api-badge">
+            <span>API 端点</span>
+            <code>/api/v1/search-agent/run</code>
+          </div>
+          <button id="copy-endpoint" class="icon-button" type="button" title="复制接口路径" aria-label="复制接口路径">复制</button>
+        </div>
+      </header>
+
+      <section class="command-grid">
+        <form id="research-form" class="command-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Research Directive</p>
+              <h2>研究指令</h2>
+            </div>
+            <button id="clear-query" class="ghost-button compact" type="button">清空</button>
+          </div>
+
+          <div class="query-layout">
+            <label class="query-field" for="query">
+              <span>研究主题</span>
+              <textarea id="query" name="query" rows="5" maxlength="200" placeholder="例如：新能源车出海市场机会"></textarea>
+              <strong id="query-meter">0 / 200</strong>
+            </label>
+
+            <div class="control-stack">
+              <div class="control-card">
+                <label for="max-results">最大结果数</label>
+                <div class="stepper">
+                  <button id="decrement-results" type="button" aria-label="减少结果数">-</button>
+                  <input id="max-results" type="number" min="1" max="10" value="5" />
+                  <button id="increment-results" type="button" aria-label="增加结果数">+</button>
+                </div>
+                <small>范围 1 - 10</small>
+              </div>
+
+              <label class="switch-card" for="include-text">
+                <span>
+                  <strong>返回正文</strong>
+                  <small>包含抓取文本，便于复核证据</small>
+                </span>
+                <input id="include-text" type="checkbox" />
+                <i aria-hidden="true"></i>
+              </label>
+            </div>
+
+            <div class="run-card">
+              <div>
+                <span id="run-state-dot" class="pulse-dot"></span>
+                <strong id="status-title">待命</strong>
+                <p id="status">输入研究主题后运行智能体。</p>
+              </div>
+              <button id="submit-button" type="submit">运行智能体</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="matrix-strip" aria-label="状态矩阵">
+        <div class="matrix-title">
+          <p class="eyebrow">State Matrix</p>
+          <h2>状态矩阵</h2>
+          <span id="progress-percent">0%</span>
+        </div>
+        <ol id="pipeline" class="pipeline">
+          <li data-step="parse" class="is-idle">
+            <span>1</span>
+            <strong>解析指令</strong>
+            <small>等待任务</small>
+          </li>
+          <li data-step="search" class="is-idle">
+            <span>2</span>
+            <strong>搜索中</strong>
+            <small>等待任务</small>
+          </li>
+          <li data-step="fetch" class="is-idle">
+            <span>3</span>
+            <strong>抓取中</strong>
+            <small>等待任务</small>
+          </li>
+          <li data-step="extract" class="is-idle">
+            <span>4</span>
+            <strong>提取中</strong>
+            <small>等待任务</small>
+          </li>
+          <li data-step="summarize" class="is-idle">
+            <span>5</span>
+            <strong>总结中</strong>
+            <small>等待任务</small>
+          </li>
+          <li data-step="report" class="is-idle">
+            <span>6</span>
+            <strong>报告生成</strong>
+            <small>等待任务</small>
+          </li>
+        </ol>
+      </section>
+
+      <section class="workspace">
+        <aside class="outline-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Outline</p>
+              <h2>报告大纲</h2>
+            </div>
+            <button id="back-to-top" class="ghost-button compact" type="button">回到正文</button>
+          </div>
+          <nav id="outline" class="outline-list" aria-label="报告大纲">
+            <a href="#answer" class="is-active">一、等待研究</a>
+            <a href="#sources-panel">二、证据来源</a>
+            <a href="#api-card">三、接口调用</a>
+          </nav>
+        </aside>
+
+        <section class="report-panel">
+          <div class="report-header">
+            <div>
+              <p class="eyebrow">Generated Report</p>
+              <h2 id="report-title">等待研究任务</h2>
+            </div>
+            <div class="report-actions">
+              <span id="save-state" class="save-state">尚未生成</span>
+              <button id="copy-report" class="ghost-button" type="button">复制报告</button>
+            </div>
+          </div>
+          <article id="answer" class="answer empty">输入研究主题后，智能体会在这里生成研究报告。</article>
+        </section>
+
+        <aside class="evidence-panel" id="sources-panel">
+          <section class="panel-block">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Evidence</p>
+                <h2>证据来源</h2>
+              </div>
+              <span id="source-count" class="count-badge">0 条结果</span>
+            </div>
+
+            <div class="source-tabs" role="tablist" aria-label="来源筛选">
+              <button class="is-active" type="button" data-filter="all">全部</button>
+              <button type="button" data-filter="fetched">已抓取</button>
+              <button type="button" data-filter="empty">未提取</button>
+              <button type="button" data-filter="failed">失败</button>
+            </div>
+
+            <div class="source-table" aria-live="polite">
+              <div class="source-row source-head" aria-hidden="true">
+                <span>#</span>
+                <span>来源 / 标题</span>
+                <span>相关性</span>
+                <span>状态</span>
+                <span>操作</span>
+              </div>
+              <div id="sources" class="source-body"></div>
+            </div>
+          </section>
+
+          <section id="api-card" class="panel-block api-card">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Payload</p>
+                <h2>接口调用</h2>
+              </div>
+              <button id="copy-curl" class="ghost-button compact" type="button">复制</button>
+            </div>
+            <pre><code id="curl-snippet">curl -X POST http://127.0.0.1:8000/api/v1/search-agent/run \
+  -H "Content-Type: application/json" \
+  -d '{"query":"新能源车出海市场机会","max_results":5,"include_extracted_text":false}'</code></pre>
+          </section>
+        </aside>
+      </section>
+
+      <footer class="statusbar">
+        <span>运行 ID：<code id="run-id">standby</code></span>
+        <span id="connection-state"><i></i>连接正常</span>
+        <span>总结模式：<strong id="mode-label">本地总结</strong></span>
+        <span>本次来源：<strong id="source-total">0</strong></span>
+      </footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <strong id="toast-title">提示</strong>
+      <p id="toast-message"></p>
+      <button id="dismiss-toast" type="button" aria-label="关闭提示">关闭</button>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

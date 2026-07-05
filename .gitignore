@@ -1,0 +1,15 @@
+.env
+.env.local
+.env.*.local
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+artifacts/
+node_modules/
+amazon-product-agent-ui/node_modules/
+amazon-product-agent-ui/.next/
+amazon-product-agent-ui/out/
+amazon-product-agent-ui/tsconfig.tsbuildinfo
+*.log
+*_analysis.json

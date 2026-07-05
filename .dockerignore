@@ -1,0 +1,9 @@
+.venv
+__pycache__
+.DS_Store
+.env
+artifacts
+amazon-product-agent-ui/.next
+amazon-product-agent-ui/node_modules
+node_modules
+npm-debug.log
