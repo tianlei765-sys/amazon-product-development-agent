@@ -9,7 +9,7 @@ import { apiUrl } from "@/lib/api";
 import { reportSections, risks, task } from "@/lib/mock-data";
 import { reportUrlForTask } from "@/lib/task-links";
 
-const REPORT_VERSION = "3";
+const REPORT_VERSION = "4";
 
 type ReportSection = {
   title: string;
@@ -24,7 +24,7 @@ type BackendReport = {
   used_ai: boolean;
   ai_provider: string;
   ai_model: string;
-  data_source: "mock" | "playwright_live";
+  data_source: "mock" | "playwright_live" | "firecrawl_live";
   score: {
     total_score: number;
     grade: string;
@@ -111,6 +111,15 @@ export function ReportPage() {
       const cached = localStorage.getItem("apda:last-live-report");
       const cachedVersion = localStorage.getItem("apda:last-live-report-version");
       if (taskId) {
+        const status = await fetch(apiUrl(`/api/v1/amazon-agent/tasks/${taskId}`)).then((res) => {
+          if (!res.ok) throw new Error(`任务不存在：${res.status}`);
+          return res.json() as Promise<{ status: string; progress?: number; current_step?: string; query?: string }>;
+        });
+        if (status.status !== "completed") {
+          setError(`当前任务还未完成：${status.status} · ${status.progress ?? 0}%${status.current_step ? ` · ${status.current_step}` : ""}`);
+          if (status.query) localStorage.setItem("apda:last-search-query", status.query);
+          return;
+        }
         const loaded = await fetch(apiUrl(`/api/v1/amazon-agent/tasks/${taskId}/report`)).then((res) => {
           if (!res.ok) throw new Error(`当前任务报告还未生成：${res.status}`);
           return res.json();
@@ -247,6 +256,7 @@ export function ReportPage() {
               <Badge tone={report ? "green" : "cyan"}>{report ? "Current report" : "Mock report"}</Badge>
               {report && <Badge tone={report.used_ai ? "violet" : "orange"}>{report.used_ai ? `${report.ai_provider} agent` : "Rules fallback"}</Badge>}
               {report?.data_source === "playwright_live" && <Badge tone="green">Playwright live data</Badge>}
+              {report?.data_source === "firecrawl_live" && <Badge tone="green">Firecrawl live data</Badge>}
             </div>
             <h1 className="mt-3 text-3xl font-semibold text-white">AI 产品立项报告：{report?.query || task.keyword}</h1>
             <p className="mt-2 text-slate-400">

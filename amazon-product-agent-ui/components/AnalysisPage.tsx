@@ -163,7 +163,7 @@ export function AnalysisPage() {
     });
   }
 
-  const statusLabel = cancelled ? "已取消" : failed ? "失败" : completed ? "已完成" : backendTask?.status === "collecting" ? "采集中" : backendTask?.status === "analyzing" ? "DeepSeek 分析中" : "等待中";
+  const statusLabel = cancelled ? "已取消" : failed ? "失败" : completed ? "已完成" : backendTask?.status === "collecting" ? "采集中" : backendTask?.status === "analyzing" ? "多 Agent 分析中" : "等待中";
 
   return (
     <PageFrame>

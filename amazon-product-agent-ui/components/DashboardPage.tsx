@@ -1136,6 +1136,18 @@ export function DashboardPage() {
   async function loadReportByTaskId(id: string) {
     setLiveStatus(`正在读取智能体报告：${id}`);
     try {
+      const status = await fetch(apiUrl(`/api/v1/amazon-agent/tasks/${id}`)).then((res) => {
+        if (!res.ok) throw new Error(`任务不存在：${res.status}`);
+        return res.json() as Promise<{ status: string; progress?: number; query?: string; current_step?: string }>;
+      });
+      if (status.status !== "completed") {
+        if (status.query) {
+          setSearchQuery(status.query);
+          window.localStorage.setItem(LIVE_QUERY_STORAGE_KEY, status.query);
+        }
+        setLiveStatus(`任务 ${id} 还未完成：${status.status} · ${status.progress ?? 0}%${status.current_step ? ` · ${status.current_step}` : ""}`);
+        return;
+      }
       const report = await fetch(apiUrl(`/api/v1/amazon-agent/tasks/${id}/report`)).then((res) => {
         if (!res.ok) throw new Error(`报告还未就绪：${res.status}`);
         return res.json();
